@@ -1,0 +1,15 @@
+:root {
+  --navy: #142d4e;
+  --light-grey: #f1f5f9;
+  --white: #ffffff;
+  --text-dark: #1e293b;
+  --text-medium: #64748b;
+  --border: #cbd5e1;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--light-grey);
+  color: var(--text-dark);
+}

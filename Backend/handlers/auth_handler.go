@@ -60,8 +60,8 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Check duplicate username
-	exists, err := repositories.CheckDuplicateUsername(h.DB, req.Username)
+	// Check duplicate username (exclude current user, or check all for registration)
+	exists, err := repositories.CheckDuplicateUsername(h.DB, req.Username, "")
 	if err != nil {
 		log.Println("Error checking duplicate username:", err)
 		http.Error(w, "Database error", http.StatusInternalServerError)
@@ -72,8 +72,8 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Check duplicate email
-	exists, err = repositories.CheckDuplicateEmail(h.DB, req.Email)
+	// Check duplicate email (exclude current user)
+	exists, err = repositories.CheckDuplicateEmail(h.DB, req.Email, "")
 	if err != nil {
 		log.Println("Duplicate email check error:", err)
 		http.Error(w, "Database error", http.StatusInternalServerError)
@@ -108,6 +108,7 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(response)
 }
+
 // func (h *AuthHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
 // 	w.Header().Set("Content-Type", "application/json")
 
@@ -141,12 +142,12 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 // 		return
 // 	}
 
-// 	w.WriteHeader(http.StatusCreated)
-// 	json.NewEncoder(w).Encode(map[string]interface{}{
-// 		"message": "Post created successfully",
-// 		"post_id": postID,
-// 	})
-// }
+//		w.WriteHeader(http.StatusCreated)
+//		json.NewEncoder(w).Encode(map[string]interface{}{
+//			"message": "Post created successfully",
+//			"post_id": postID,
+//		})
+//	}
 func (h *AuthHandler) GetUserByID(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
@@ -252,7 +253,7 @@ func (h *AuthHandler) UpdateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Check if any row was affected,
-    // Get number of affected rows
+	// Get number of affected rows
 	rowsAffected, err := result.RowsAffected()
 	if err != nil {
 		http.Error(w, "Database error", http.StatusInternalServerError)
@@ -283,7 +284,7 @@ func (h *AuthHandler) GetUsers(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Database error", http.StatusInternalServerError)
 		return
 	}
-	
+
 	response := models.UserListResponse{
 		Users: users,
 	}

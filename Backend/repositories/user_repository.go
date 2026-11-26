@@ -100,24 +100,6 @@ func GetByID(db *sql.DB, id string) (*models.User, error) {
 	return user, nil
 }
 
-func CheckDuplicateUsername(db *sql.DB, username string) (bool, error) {
-	var exists bool
-	err := db.QueryRow(checkDuplicateUsernameQuery, username).Scan(&exists)
-	if err != nil {
-		return false, err
-	}
-	return exists, nil
-}
-
-func CheckDuplicateEmail(db *sql.DB, email string) (bool, error) {
-	var exists bool
-	err := db.QueryRow(checkDuplicateEmailQuery, email).Scan(&exists)
-	if err != nil {
-		return false, err
-	}
-	return exists, nil
-}
-
 func CreateUser(db *sql.DB, username, email, passwordHash, role string) (string, error) {
 	var id string
 	err := db.QueryRow(createUserQuery, username, email, passwordHash, role).Scan(&id)
